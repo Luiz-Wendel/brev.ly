@@ -2,6 +2,7 @@ import cors from "@fastify/cors"
 import Fastify from "fastify"
 import { ZodError } from "zod"
 
+import { exportRoutes } from "./routes/export"
 import { healthRoutes } from "./routes/health"
 import { linksRoutes } from "./routes/links"
 import { redirectRoutes } from "./routes/redirect"
@@ -15,6 +16,7 @@ export async function buildApp() {
 
   await app.register(healthRoutes)
   await app.register(linksRoutes)
+  await app.register(exportRoutes)
   await app.register(redirectRoutes)
 
   app.setErrorHandler((error, _, reply) => {

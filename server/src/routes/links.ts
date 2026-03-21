@@ -7,7 +7,7 @@ import { linksTable } from "../db/schema"
 
 const shortCodeRegex = /^[A-Za-z0-9_-]{3,24}$/
 const createLinkBodySchema = z.object({
-  originalUrl: z.string().url(),
+  originalUrl: z.url(),
   shortCode: z
     .string()
     .regex(shortCodeRegex, "shortCode must be 3-24 chars and use only letters, numbers, _ or -")
