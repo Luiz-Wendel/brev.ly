@@ -125,7 +125,8 @@ export function HomePage() {
 
               <TextField
                 label="LINK ENCURTADO"
-                placeholder="brev.ly/meu-link"
+                prefix="brev.ly/"
+                placeholder="meu-link"
                 autoComplete="off"
                 error={form.formState.errors.shortCode?.message}
                 {...form.register("shortCode")}

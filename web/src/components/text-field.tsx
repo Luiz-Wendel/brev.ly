@@ -3,9 +3,10 @@ import type { InputHTMLAttributes } from "react"
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string
   error?: string
+  prefix?: string
 }
 
-export function TextField({ label, error, className, id, ...props }: TextFieldProps) {
+export function TextField({ label, error, className, id, prefix, ...props }: TextFieldProps) {
   const inputId = id ?? label.toLowerCase().replace(/\s+/g, "-")
 
   return (
@@ -13,11 +14,18 @@ export function TextField({ label, error, className, id, ...props }: TextFieldPr
       <label className={`field__label ${error ? "field__label--error" : ""}`.trim()} htmlFor={inputId}>
         {label}
       </label>
-      <input
-        id={inputId}
-        className={`field__input ${error ? "field__input--error" : ""} ${className ?? ""}`.trim()}
-        {...props}
-      />
+      {prefix ? (
+        <div className={`field__control ${error ? "field__control--error" : ""}`.trim()}>
+          <span className="field__prefix">{prefix}</span>
+          <input id={inputId} className={`field__input field__input--inline ${className ?? ""}`.trim()} {...props} />
+        </div>
+      ) : (
+        <input
+          id={inputId}
+          className={`field__input ${error ? "field__input--error" : ""} ${className ?? ""}`.trim()}
+          {...props}
+        />
+      )}
       {error ? <span className="field__error">{error}</span> : null}
     </div>
   )
