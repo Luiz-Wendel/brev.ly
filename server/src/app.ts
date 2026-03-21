@@ -1,7 +1,10 @@
 import cors from "@fastify/cors"
 import Fastify from "fastify"
+import { ZodError } from "zod"
 
 import { healthRoutes } from "./routes/health"
+import { linksRoutes } from "./routes/links"
+import { redirectRoutes } from "./routes/redirect"
 
 export async function buildApp() {
   const app = Fastify({ logger: true })
@@ -11,6 +14,23 @@ export async function buildApp() {
   })
 
   await app.register(healthRoutes)
+  await app.register(linksRoutes)
+  await app.register(redirectRoutes)
+
+  app.setErrorHandler((error, _, reply) => {
+    if (error instanceof ZodError) {
+      return reply.status(400).send({
+        message: "Validation error",
+        issues: error.issues,
+      })
+    }
+
+    app.log.error(error)
+
+    return reply.status(500).send({
+      message: "Internal server error",
+    })
+  })
 
   return app
 }
