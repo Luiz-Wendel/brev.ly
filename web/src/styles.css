@@ -374,6 +374,30 @@ a {
   height: auto;
 }
 
+.snackbar {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+  background: var(--danger);
+  color: var(--white);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  box-shadow: 0 10px 22px rgb(177 44 77 / 30%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(0.5rem);
+  transition: opacity 180ms ease, transform 180ms ease;
+  z-index: 20;
+}
+
+.snackbar--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .spin {
   animation: spin 700ms linear infinite;
 }

@@ -9,8 +9,41 @@ export class ApiError extends Error {
   }
 }
 
-export async function request<T>(input: RequestInfo | URL, init?: RequestInit): Promise<T> {
-  const response = await fetch(input, init)
+type RequestWithTimeout = RequestInit & {
+  timeoutMs?: number
+}
+
+export async function request<T>(input: RequestInfo | URL, init?: RequestWithTimeout): Promise<T> {
+  const { timeoutMs, ...requestInit } = init ?? {}
+  const controller = new AbortController()
+  const timeoutId =
+    timeoutMs && timeoutMs > 0
+      ? window.setTimeout(() => {
+          controller.abort()
+        }, timeoutMs)
+      : undefined
+
+  let response: Response
+  try {
+    response = await fetch(input, {
+      ...requestInit,
+      signal: controller.signal,
+    })
+  } catch (error) {
+    if (timeoutId) {
+      window.clearTimeout(timeoutId)
+    }
+
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new ApiError("Request timeout", 408, null)
+    }
+
+    throw error
+  }
+
+  if (timeoutId) {
+    window.clearTimeout(timeoutId)
+  }
 
   const contentType = response.headers.get("content-type")
   const isJson = contentType?.includes("application/json")

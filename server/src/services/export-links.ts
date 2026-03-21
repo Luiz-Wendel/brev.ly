@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, or, type SQL } from "drizzle-orm"
+import { asc, gt, type SQL } from "drizzle-orm"
 import { randomUUID } from "node:crypto"
 import { createWriteStream } from "node:fs"
 import { unlink } from "node:fs/promises"
@@ -43,18 +43,11 @@ export async function exportLinksToCsv() {
 
   await writeLine(stream, "original_url,short_url,access_count,created_at\n")
 
-  let cursorCreatedAt: Date | null = null
   let cursorId: string | null = null
 
   try {
     while (true) {
-      const cursorClause: SQL | undefined =
-        cursorCreatedAt && cursorId
-          ? or(
-              gt(linksTable.createdAt, cursorCreatedAt),
-              and(eq(linksTable.createdAt, cursorCreatedAt), gt(linksTable.id, cursorId)),
-            )
-          : undefined
+      const cursorClause: SQL | undefined = cursorId ? gt(linksTable.id, cursorId) : undefined
 
       const rows: Array<{
         id: string
@@ -72,7 +65,7 @@ export async function exportLinksToCsv() {
         })
         .from(linksTable)
         .where(cursorClause)
-        .orderBy(asc(linksTable.createdAt), asc(linksTable.id))
+        .orderBy(asc(linksTable.id))
         .limit(EXPORT_BATCH_SIZE)
 
       if (rows.length === 0) {
@@ -95,7 +88,6 @@ export async function exportLinksToCsv() {
         break
       }
 
-      cursorCreatedAt = lastRow.createdAt
       cursorId = lastRow.id
     }
 

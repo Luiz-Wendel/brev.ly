@@ -20,15 +20,24 @@ type CreateLinkResponse = {
   link: LinkItem
 }
 
-type ExportLinksResponse = {
-  file: {
-    fileName: string
-    url: string
-  }
-}
-
 type LinkResponse = {
   link: LinkItem
+}
+
+export type ExportJobStatus = "pending" | "processing" | "completed" | "failed"
+
+export type ExportJob = {
+  id: string
+  status: ExportJobStatus
+  createdAt: string
+  updatedAt: string
+  fileName?: string
+  url?: string
+  error?: string
+}
+
+type ExportJobResponse = {
+  job: ExportJob
 }
 
 const apiBase = config.backendUrl
@@ -54,8 +63,15 @@ export function deleteLink(shortCode: string) {
 }
 
 export function exportLinksCsv() {
-  return request<ExportLinksResponse>(`${apiBase}/links/export`, {
+  return request<ExportJobResponse>(`${apiBase}/links/export`, {
     method: "POST",
+    timeoutMs: 10_000,
+  })
+}
+
+export function getExportJob(jobId: string) {
+  return request<ExportJobResponse>(`${apiBase}/links/export/${jobId}`, {
+    timeoutMs: 10_000,
   })
 }
 

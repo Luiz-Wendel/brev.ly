@@ -8,16 +8,17 @@ import {
   Trash,
 } from "@phosphor-icons/react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
 import { Button } from "../components/button"
 import { IconButton } from "../components/icon-button"
 import { Logo } from "../components/logo"
+import { Snackbar } from "../components/snackbar"
 import { SurfaceCard } from "../components/surface-card"
 import { TextField } from "../components/text-field"
-import { createLink, deleteLink, exportLinksCsv, listLinks } from "../lib/api"
+import { createLink, deleteLink, exportLinksCsv, getExportJob, listLinks } from "../lib/api"
 import { buildShortUrl, buildShortUrlLabel } from "../lib/config"
 import { ApiError } from "../lib/http"
 
@@ -47,6 +48,8 @@ type CreateLinkFormData = z.infer<typeof createLinkSchema>
 export function HomePage() {
   const queryClient = useQueryClient()
   const [copiedShortCode, setCopiedShortCode] = useState<string | null>(null)
+  const [snackbarMessage, setSnackbarMessage] = useState<string | null>(null)
+  const snackbarTimeoutRef = useRef<number | undefined>(undefined)
 
   const form = useForm<CreateLinkFormData>({
     resolver: zodResolver(createLinkSchema),
@@ -83,14 +86,77 @@ export function HomePage() {
     },
   })
 
+  function showSnackbar(message: string) {
+    setSnackbarMessage(message)
+  }
+
   const exportMutation = useMutation({
-    mutationFn: exportLinksCsv,
+    mutationFn: async () => {
+      const createdJob = await exportLinksCsv()
+      const jobId = createdJob.job.id
+
+      for (let attempt = 0; attempt < 120; attempt++) {
+        await new Promise<void>((resolve) => {
+          window.setTimeout(() => resolve(), 1000)
+        })
+
+        const jobResponse = await getExportJob(jobId)
+        const exportJob = jobResponse.job
+
+        if (exportJob.status === "completed" && exportJob.url && exportJob.fileName) {
+          return {
+            url: exportJob.url,
+            fileName: exportJob.fileName,
+          }
+        }
+
+        if (exportJob.status === "failed") {
+          throw new ApiError(exportJob.error ?? "Could not export CSV", 502, exportJob)
+        }
+      }
+
+      throw new ApiError("Export timeout. Try again in a moment.", 408, null)
+    },
     onSuccess: (response) => {
-      window.open(response.file.url, "_blank", "noopener,noreferrer")
+      const anchor = document.createElement("a")
+      anchor.href = response.url
+      anchor.download = response.fileName
+      anchor.rel = "noreferrer"
+      document.body.appendChild(anchor)
+      anchor.click()
+      document.body.removeChild(anchor)
+    },
+    onError: (error) => {
+      if (error instanceof ApiError) {
+        showSnackbar(error.message)
+        return
+      }
+
+      showSnackbar("Nao foi possivel exportar o CSV agora.")
     },
   })
 
   const links = linksQuery.data?.links ?? []
+
+  useEffect(() => {
+    if (!snackbarMessage) {
+      return
+    }
+
+    if (snackbarTimeoutRef.current) {
+      window.clearTimeout(snackbarTimeoutRef.current)
+    }
+
+    snackbarTimeoutRef.current = window.setTimeout(() => {
+      setSnackbarMessage(null)
+    }, 4_000)
+
+    return () => {
+      if (snackbarTimeoutRef.current) {
+        window.clearTimeout(snackbarTimeoutRef.current)
+      }
+    }
+  }, [snackbarMessage])
 
   async function onCopy(shortCode: string) {
     await navigator.clipboard.writeText(buildShortUrl(shortCode))
@@ -148,7 +214,15 @@ export function HomePage() {
           <SurfaceCard>
             <header className="links-header">
               <h2 className="section-title section-title--sm">Meus links</h2>
-              <Button variant="secondary" type="button" onClick={() => exportMutation.mutate()} disabled={exportMutation.isPending || links.length === 0}>
+              <Button
+                variant="secondary"
+                type="button"
+                onClick={() => {
+                  exportMutation.reset()
+                  exportMutation.mutate()
+                }}
+                disabled={exportMutation.isPending || links.length === 0}
+              >
                 {exportMutation.isPending ? (
                   <span className="button__content">
                     <CircleNotch size={16} className="spin" />
@@ -218,6 +292,7 @@ export function HomePage() {
           </SurfaceCard>
         </div>
       </div>
+      <Snackbar visible={Boolean(snackbarMessage)}>{snackbarMessage}</Snackbar>
     </main>
   )
 }
