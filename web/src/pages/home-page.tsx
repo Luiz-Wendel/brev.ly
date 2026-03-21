@@ -167,12 +167,12 @@ export function HomePage() {
   }
 
   return (
-    <main className="page-wrapper">
+    <main className="page-wrapper page-wrapper--home">
       <div className="home-shell">
         <Logo />
 
         <div className="home-content">
-          <SurfaceCard>
+          <SurfaceCard className="new-link-card">
             <h1 className="section-title">Novo link</h1>
 
             <form
@@ -211,7 +211,7 @@ export function HomePage() {
             </form>
           </SurfaceCard>
 
-          <SurfaceCard>
+          <SurfaceCard className="links-card">
             <header className="links-header">
               <h2 className="section-title section-title--sm">Meus links</h2>
               <Button

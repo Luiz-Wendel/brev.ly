@@ -240,10 +240,22 @@ a {
   padding-bottom: 0.75rem;
 }
 
+.links-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 22rem;
+}
+
+.new-link-card {
+  align-self: start;
+}
+
 .links-list {
   list-style: none;
-  margin: 0;
-  padding: 0;
+  margin: 0.75rem 0 0;
+  padding: 0 0.25rem 0 0;
+  overflow-y: auto;
+  max-height: min(22rem, calc(100vh - 19rem));
 }
 
 .links-item {
@@ -409,14 +421,40 @@ a {
 }
 
 @media (min-width: 56.25rem) {
+  .page-wrapper.page-wrapper--home {
+    height: 100vh;
+    overflow: hidden;
+    padding: 2.5rem 2rem;
+  }
+
+  .home-shell {
+    height: 100%;
+    grid-template-rows: auto 1fr;
+  }
+
   .page-wrapper {
     padding: 5.5rem 2rem;
   }
 
   .home-content {
     grid-template-columns: minmax(20rem, 23.75rem) minmax(28rem, 1fr);
-    align-items: start;
+    align-items: stretch;
     gap: 1.5rem;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .links-card {
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .links-list {
+    max-height: none;
+    flex: 1;
+    min-height: 0;
   }
 
   .surface-card {
