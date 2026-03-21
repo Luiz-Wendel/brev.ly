@@ -10,6 +10,8 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
+import SimpleBar from "simplebar-react"
+import type SimpleBarCore from "simplebar-core"
 import { z } from "zod"
 
 import { Button } from "../components/button"
@@ -50,6 +52,7 @@ export function HomePage() {
   const [copiedShortCode, setCopiedShortCode] = useState<string | null>(null)
   const [snackbarMessage, setSnackbarMessage] = useState<string | null>(null)
   const snackbarTimeoutRef = useRef<number | undefined>(undefined)
+  const linksScrollRef = useRef<SimpleBarCore | null>(null)
 
   const form = useForm<CreateLinkFormData>({
     resolver: zodResolver(createLinkSchema),
@@ -158,6 +161,23 @@ export function HomePage() {
     }
   }, [snackbarMessage])
 
+  useEffect(() => {
+    const recalculateScroll = () => {
+      linksScrollRef.current?.recalculate()
+    }
+
+    const onResize = () => {
+      window.requestAnimationFrame(recalculateScroll)
+    }
+
+    window.addEventListener("resize", onResize)
+    recalculateScroll()
+
+    return () => {
+      window.removeEventListener("resize", onResize)
+    }
+  }, [links.length])
+
   async function onCopy(shortCode: string) {
     await navigator.clipboard.writeText(buildShortUrl(shortCode))
     setCopiedShortCode(shortCode)
@@ -247,47 +267,49 @@ export function HomePage() {
                 <p>Ainda nao existem links cadastrados</p>
               </div>
             ) : (
-              <ul className="links-list">
-                {links.map((link) => {
-                  return (
-                    <li key={link.id} className="links-item">
-                      <div className="links-item__main">
-                        <a href={`/${link.shortCode}`} className="short-link" target="_blank" rel="noreferrer">
-                          {buildShortUrlLabel(link.shortCode)}
-                        </a>
-                        <span className="original-link" title={link.originalUrl}>
-                          {link.originalUrl}
-                        </span>
-                      </div>
+              <SimpleBar autoHide={false} className="links-scroll-area" ref={linksScrollRef}>
+                <ul className="links-list">
+                  {links.map((link) => {
+                    return (
+                      <li key={link.id} className="links-item">
+                        <div className="links-item__main">
+                          <a href={`/${link.shortCode}`} className="short-link" target="_blank" rel="noreferrer">
+                            {buildShortUrlLabel(link.shortCode)}
+                          </a>
+                          <span className="original-link" title={link.originalUrl}>
+                            {link.originalUrl}
+                          </span>
+                        </div>
 
-                      <div className="links-item__meta">
-                        <span className="access-count">{link.accessCount} acessos</span>
+                        <div className="links-item__meta">
+                          <span className="access-count">{link.accessCount} acessos</span>
 
-                        <IconButton
-                          type="button"
-                          aria-label="Copiar link"
-                          onClick={() => {
-                            void onCopy(link.shortCode)
-                          }}
-                        >
-                          {copiedShortCode === link.shortCode ? <LinkIcon size={16} weight="bold" /> : <Copy size={16} />}
-                        </IconButton>
+                          <IconButton
+                            type="button"
+                            aria-label="Copiar link"
+                            onClick={() => {
+                              void onCopy(link.shortCode)
+                            }}
+                          >
+                            {copiedShortCode === link.shortCode ? <LinkIcon size={16} weight="bold" /> : <Copy size={16} />}
+                          </IconButton>
 
-                        <IconButton
-                          type="button"
-                          aria-label="Deletar link"
-                          onClick={() => {
-                            deleteMutation.mutate(link.shortCode)
-                          }}
-                          disabled={deleteMutation.isPending}
-                        >
-                          {deleteMutation.isPending ? <CircleNotch size={16} className="spin" /> : <Trash size={16} />}
-                        </IconButton>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
+                          <IconButton
+                            type="button"
+                            aria-label="Deletar link"
+                            onClick={() => {
+                              deleteMutation.mutate(link.shortCode)
+                            }}
+                            disabled={deleteMutation.isPending}
+                          >
+                            {deleteMutation.isPending ? <CircleNotch size={16} className="spin" /> : <Trash size={16} />}
+                          </IconButton>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </SimpleBar>
             )}
           </SurfaceCard>
         </div>
