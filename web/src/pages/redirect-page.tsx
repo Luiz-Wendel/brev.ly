@@ -32,8 +32,11 @@ export function RedirectPage() {
 
       try {
         const linkResponse = await getLinkByShortCode(shortCode)
-        await incrementLinkAccess(shortCode)
+        if (!mounted) {
+          return
+        }
 
+        await incrementLinkAccess(shortCode)
         if (!mounted) {
           return
         }
