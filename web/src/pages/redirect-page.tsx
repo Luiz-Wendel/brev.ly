@@ -1,4 +1,4 @@
-import { CircleNotch } from "@phosphor-icons/react"
+import { CircleNotchIcon } from "@phosphor-icons/react"
 import { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
 
@@ -95,7 +95,7 @@ export function RedirectPage() {
             </>
           ) : null}
         </p>
-        {state.status === "loading" ? <CircleNotch size={26} className="spin" /> : null}
+        {state.status === "loading" ? <CircleNotchIcon size={26} className="spin" /> : null}
       </div>
     </main>
   )

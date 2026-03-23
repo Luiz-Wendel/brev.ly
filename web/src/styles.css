@@ -176,6 +176,9 @@ a {
 }
 
 .field__error {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   font-size: 0.75rem;
   line-height: 1rem;
   color: var(--danger);
@@ -447,18 +450,44 @@ a {
   right: 1rem;
   bottom: 1rem;
   max-width: min(22rem, calc(100vw - 2rem));
-  background: var(--danger);
-  color: var(--white);
+  background: #f8eeee;
+  color: var(--danger);
   border-radius: 0.5rem;
-  padding: 0.75rem 1rem;
+  padding: 0.875rem 1rem;
   font-size: 0.875rem;
   line-height: 1.125rem;
-  box-shadow: 0 10px 22px rgb(177 44 77 / 30%);
+  box-shadow: 0 10px 22px rgb(31 32 37 / 10%);
+  border: 1px solid rgb(177 44 77 / 25%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   opacity: 0;
   pointer-events: none;
   transform: translateY(0.5rem);
   transition: opacity 180ms ease, transform 180ms ease;
   z-index: 20;
+}
+
+.snackbar__icon {
+  color: var(--danger);
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.snackbar__content {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.snackbar__title {
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  font-weight: 700;
+}
+
+.snackbar__description {
+  font-size: 0.875rem;
+  line-height: 1.125rem;
 }
 
 .snackbar--visible {

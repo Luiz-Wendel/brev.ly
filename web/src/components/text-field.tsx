@@ -1,3 +1,4 @@
+import { WarningIcon } from "@phosphor-icons/react"
 import type { InputHTMLAttributes } from "react"
 
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -26,7 +27,12 @@ export function TextField({ label, error, className, id, prefix, ...props }: Tex
           {...props}
         />
       )}
-      {error ? <span className="field__error">{error}</span> : null}
+      {error ? (
+        <span className="field__error">
+          <WarningIcon size={16} />
+          <span>{error}</span>
+        </span>
+      ) : null}
     </div>
   )
 }

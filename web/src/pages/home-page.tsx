@@ -1,11 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
-  CircleNotch,
-  Copy,
-  DownloadSimple,
-  Link as LinkIcon,
-  LinkSimple,
-  Trash,
+  CircleNotchIcon,
+  CopyIcon,
+  DownloadSimpleIcon,
+  LinkIcon,
+  LinkSimpleIcon,
+  TrashIcon,
 } from "@phosphor-icons/react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
@@ -24,7 +24,7 @@ import { createLink, deleteLink, exportLinksCsv, getExportJob, listLinks } from 
 import { buildShortUrl, buildShortUrlLabel } from "../lib/config"
 import { ApiError } from "../lib/http"
 
-const shortCodePattern = /^[A-Za-z0-9_-]{3,24}$/
+const shortCodePattern = /^[a-z0-9-]{3,24}$/
 
 function extractShortCode(rawValue: string) {
   const trimmed = rawValue.trim()
@@ -36,13 +36,17 @@ function extractShortCode(rawValue: string) {
 }
 
 const createLinkSchema = z.object({
-  originalUrl: z.string().trim().url("Type a valid URL"),
+  originalUrl: z
+    .string()
+    .trim()
+    .min(1, "Informe uma URL válida.")
+    .url("Informe uma URL válida."),
   shortCode: z
     .string()
     .trim()
-    .min(1, "Type a short link")
+    .min(1, "Informe uma URL minúscula e sem espaço/caracter especial.")
     .transform((value) => extractShortCode(value))
-    .refine((value) => shortCodePattern.test(value), "Use 3-24 characters: letters, numbers, _ or -"),
+    .refine((value) => shortCodePattern.test(value), "Informe uma URL minúscula e sem espaço/caracter especial."),
 })
 
 type CreateLinkFormData = z.infer<typeof createLinkSchema>
@@ -50,7 +54,7 @@ type CreateLinkFormData = z.infer<typeof createLinkSchema>
 export function HomePage() {
   const queryClient = useQueryClient()
   const [copiedShortCode, setCopiedShortCode] = useState<string | null>(null)
-  const [snackbarMessage, setSnackbarMessage] = useState<string | null>(null)
+  const [snackbarState, setSnackbarState] = useState<{ title: string; description: string } | null>(null)
   const snackbarTimeoutRef = useRef<number | undefined>(undefined)
   const linksScrollRef = useRef<SimpleBarCore | null>(null)
 
@@ -75,9 +79,12 @@ export function HomePage() {
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {
-        form.setError("shortCode", {
-          message: "This short link is already in use",
-        })
+        showSnackbar("Essa URL encurtada já existe.", "Erro no cadastro")
+        return
+      }
+
+      if (error instanceof ApiError) {
+        showSnackbar(error.message, "Erro no cadastro")
       }
     },
   })
@@ -89,16 +96,19 @@ export function HomePage() {
     },
     onError: (error) => {
       if (error instanceof ApiError) {
-        showSnackbar(error.message)
+        showSnackbar(error.message, "Erro ao remover")
         return
       }
 
-      showSnackbar("Nao foi possivel remover o link.")
+      showSnackbar("Nao foi possivel remover o link.", "Erro ao remover")
     },
   })
 
-  function showSnackbar(message: string) {
-    setSnackbarMessage(message)
+  function showSnackbar(description: string, title = "Erro") {
+    setSnackbarState({
+      title,
+      description,
+    })
   }
 
   const exportMutation = useMutation({
@@ -139,18 +149,18 @@ export function HomePage() {
     },
     onError: (error) => {
       if (error instanceof ApiError) {
-        showSnackbar(error.message)
+        showSnackbar(error.message, "Erro ao exportar")
         return
       }
 
-      showSnackbar("Nao foi possivel exportar o CSV agora.")
+      showSnackbar("Nao foi possivel exportar o CSV agora.", "Erro ao exportar")
     },
   })
 
   const links = linksQuery.data?.links ?? []
 
   useEffect(() => {
-    if (!snackbarMessage) {
+    if (!snackbarState) {
       return
     }
 
@@ -159,7 +169,7 @@ export function HomePage() {
     }
 
     snackbarTimeoutRef.current = window.setTimeout(() => {
-      setSnackbarMessage(null)
+      setSnackbarState(null)
     }, 4_000)
 
     return () => {
@@ -167,7 +177,7 @@ export function HomePage() {
         window.clearTimeout(snackbarTimeoutRef.current)
       }
     }
-  }, [snackbarMessage])
+  }, [snackbarState])
 
   useEffect(() => {
     const recalculateScroll = () => {
@@ -206,6 +216,10 @@ export function HomePage() {
             <form
               className="link-form"
               onSubmit={form.handleSubmit((values) => {
+                if (createMutation.isPending) {
+                  return
+                }
+
                 createMutation.mutate(values)
               })}
             >
@@ -226,10 +240,10 @@ export function HomePage() {
                 {...form.register("shortCode")}
               />
 
-              <Button type="submit" disabled={createMutation.isPending || !form.formState.isDirty}>
+              <Button type="submit">
                 {createMutation.isPending ? (
                   <span className="button__content">
-                    <CircleNotch size={16} className="spin" />
+                    <CircleNotchIcon size={16} className="spin" />
                     Salvando...
                   </span>
                 ) : (
@@ -253,12 +267,12 @@ export function HomePage() {
               >
                 {exportMutation.isPending ? (
                   <span className="button__content">
-                    <CircleNotch size={16} className="spin" />
+                    <CircleNotchIcon size={16} className="spin" />
                     Gerando...
                   </span>
                 ) : (
                   <span className="button__content">
-                    <DownloadSimple size={16} />
+                    <DownloadSimpleIcon size={16} />
                     Baixar CSV
                   </span>
                 )}
@@ -267,11 +281,11 @@ export function HomePage() {
 
             {linksQuery.isLoading ? (
               <div className="feedback-box">
-                <CircleNotch size={28} className="spin" />
+                <CircleNotchIcon size={28} className="spin" />
               </div>
             ) : links.length === 0 ? (
               <div className="feedback-box">
-                <LinkSimple size={32} weight="thin" />
+                <LinkSimpleIcon size={32} weight="thin" />
                 <p>Ainda nao existem links cadastrados</p>
               </div>
             ) : (
@@ -295,23 +309,23 @@ export function HomePage() {
                           <IconButton
                             type="button"
                             aria-label="Copiar link"
-                            onClick={() => {
-                              void onCopy(link.shortCode)
-                            }}
-                          >
-                            {copiedShortCode === link.shortCode ? <LinkIcon size={16} weight="bold" /> : <Copy size={16} />}
-                          </IconButton>
+                          onClick={() => {
+                            void onCopy(link.shortCode)
+                          }}
+                        >
+                          {copiedShortCode === link.shortCode ? <LinkIcon size={16} weight="bold" /> : <CopyIcon size={16} />}
+                        </IconButton>
 
                           <IconButton
                             type="button"
                             aria-label="Deletar link"
                             onClick={() => {
-                              deleteMutation.mutate(link.shortCode)
-                            }}
-                            disabled={deleteMutation.isPending}
-                          >
-                            {deleteMutation.isPending ? <CircleNotch size={16} className="spin" /> : <Trash size={16} />}
-                          </IconButton>
+                            deleteMutation.mutate(link.shortCode)
+                          }}
+                          disabled={deleteMutation.isPending}
+                        >
+                          {deleteMutation.isPending ? <CircleNotchIcon size={16} className="spin" /> : <TrashIcon size={16} />}
+                        </IconButton>
                         </div>
                       </li>
                     )
@@ -322,7 +336,11 @@ export function HomePage() {
           </SurfaceCard>
         </div>
       </div>
-      <Snackbar visible={Boolean(snackbarMessage)}>{snackbarMessage}</Snackbar>
+      <Snackbar
+        visible={Boolean(snackbarState)}
+        title={snackbarState?.title ?? ""}
+        description={snackbarState?.description ?? ""}
+      />
     </main>
   )
 }
