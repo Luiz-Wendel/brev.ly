@@ -9,7 +9,6 @@ export function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/:shortCode" element={<RedirectPage />} />
-      <Route path="/404" element={<NotFoundPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
