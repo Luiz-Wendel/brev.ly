@@ -12,6 +12,8 @@ export async function buildApp() {
 
   await app.register(cors, {
     origin: true,
+    methods: ["GET", "POST", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 
   await app.register(healthRoutes)

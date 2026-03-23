@@ -263,13 +263,12 @@ a {
 .links-list {
   list-style: none;
   margin: 0;
-  padding: 0 1rem 0 0;
+  padding: 0 1.75rem 0 0;
 }
 
 .links-scroll-area {
   margin-top: 0.75rem;
   max-height: min(22rem, calc(100vh - 19rem));
-  flex: 1;
   min-height: 0;
   min-width: 0;
 }
@@ -288,9 +287,10 @@ a {
 .links-scroll-area .simplebar-track.simplebar-vertical {
   width: 0.625rem;
   opacity: 1;
-  right: 0.125rem;
+  right: 0.25rem;
   background: rgb(44 70 177 / 10%);
   border-radius: 999px;
+  z-index: 1;
 }
 
 .links-scroll-area .simplebar-scrollbar::before {
@@ -350,6 +350,8 @@ a {
 }
 
 .links-item__meta {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -481,34 +483,23 @@ a {
     padding: 2.5rem 2rem;
   }
 
-  .home-shell {
-    height: 100%;
-    grid-template-rows: auto 1fr;
-  }
-
   .page-wrapper {
     padding: 5.5rem 2rem;
   }
 
   .home-content {
     grid-template-columns: minmax(20rem, 23.75rem) minmax(28rem, 1fr);
-    align-items: stretch;
+    align-items: start;
     gap: 1.5rem;
-    height: 100%;
     min-height: 0;
-    overflow: hidden;
   }
 
   .links-card {
-    min-height: 0;
-    height: 100%;
-    overflow: hidden;
+    max-height: min(35rem, calc(100vh - 15rem));
   }
 
   .links-scroll-area {
-    max-height: none;
-    flex: 1;
-    min-height: 0;
+    max-height: min(27rem, calc(100vh - 23rem));
   }
 
   .surface-card {

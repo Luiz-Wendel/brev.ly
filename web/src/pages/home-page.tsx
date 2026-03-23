@@ -87,6 +87,14 @@ export function HomePage() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["links"] })
     },
+    onError: (error) => {
+      if (error instanceof ApiError) {
+        showSnackbar(error.message)
+        return
+      }
+
+      showSnackbar("Nao foi possivel remover o link.")
+    },
   })
 
   function showSnackbar(message: string) {
