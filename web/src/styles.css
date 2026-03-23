@@ -450,8 +450,6 @@ a {
   right: 1rem;
   bottom: 1rem;
   max-width: min(22rem, calc(100vw - 2rem));
-  background: #f8eeee;
-  color: var(--danger);
   border-radius: 0.5rem;
   padding: 0.875rem 1rem;
   font-size: 0.875rem;
@@ -468,8 +466,20 @@ a {
   z-index: 20;
 }
 
-.snackbar__icon {
+.snackbar--error {
+  background: #f8eeee;
   color: var(--danger);
+  border: 1px solid rgb(177 44 77 / 25%);
+}
+
+.snackbar--info {
+  background: #eef6fd;
+  color: #2c4b95;
+  border: 1px solid rgb(44 70 177 / 20%);
+}
+
+.snackbar__icon {
+  color: currentcolor;
   flex-shrink: 0;
   margin-top: 0;
 }

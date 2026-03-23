@@ -17,6 +17,7 @@ import { z } from "zod"
 import { Button } from "../components/button"
 import { IconButton } from "../components/icon-button"
 import { Logo } from "../components/logo"
+import type { SnackbarVariant } from "../components/snackbar"
 import { Snackbar } from "../components/snackbar"
 import { SurfaceCard } from "../components/surface-card"
 import { TextField } from "../components/text-field"
@@ -50,11 +51,16 @@ const createLinkSchema = z.object({
 })
 
 type CreateLinkFormData = z.infer<typeof createLinkSchema>
+type SnackbarState = {
+  title: string
+  description: string
+  variant: SnackbarVariant
+}
 
 export function HomePage() {
   const queryClient = useQueryClient()
   const [copiedShortCode, setCopiedShortCode] = useState<string | null>(null)
-  const [snackbarState, setSnackbarState] = useState<{ title: string; description: string } | null>(null)
+  const [snackbarState, setSnackbarState] = useState<SnackbarState | null>(null)
   const snackbarTimeoutRef = useRef<number | undefined>(undefined)
   const linksScrollRef = useRef<SimpleBarCore | null>(null)
 
@@ -104,10 +110,25 @@ export function HomePage() {
     },
   })
 
-  function showSnackbar(description: string, title = "Erro") {
+  function onDelete(shortCode: string) {
+    if (deleteMutation.isPending) {
+      return
+    }
+
+    const shouldDelete = window.confirm(`Você realmente quer apagar o link ${shortCode}?`)
+
+    if (!shouldDelete) {
+      return
+    }
+
+    deleteMutation.mutate(shortCode)
+  }
+
+  function showSnackbar(description: string, title = "Erro", variant: SnackbarVariant = "error") {
     setSnackbarState({
       title,
       description,
+      variant,
     })
   }
 
@@ -197,11 +218,16 @@ export function HomePage() {
   }, [links.length])
 
   async function onCopy(shortCode: string) {
-    await navigator.clipboard.writeText(buildShortUrl(shortCode))
-    setCopiedShortCode(shortCode)
-    window.setTimeout(() => {
-      setCopiedShortCode((current) => (current === shortCode ? null : current))
-    }, 1200)
+    try {
+      await navigator.clipboard.writeText(buildShortUrl(shortCode))
+      setCopiedShortCode(shortCode)
+      showSnackbar(`O link ${shortCode} foi copiado para a área de transferência.`, "Link copiado com sucesso", "info")
+      window.setTimeout(() => {
+        setCopiedShortCode((current) => (current === shortCode ? null : current))
+      }, 1200)
+    } catch {
+      showSnackbar("Não foi possível copiar o link. Tente novamente.", "Erro ao copiar")
+    }
   }
 
   return (
@@ -292,6 +318,8 @@ export function HomePage() {
               <SimpleBar autoHide={false} className="links-scroll-area" ref={linksScrollRef}>
                 <ul className="links-list">
                   {links.map((link) => {
+                    const isDeletingCurrentLink = deleteMutation.isPending && deleteMutation.variables === link.shortCode
+
                     return (
                       <li key={link.id} className="links-item">
                         <div className="links-item__main">
@@ -320,12 +348,12 @@ export function HomePage() {
                             type="button"
                             aria-label="Deletar link"
                             onClick={() => {
-                            deleteMutation.mutate(link.shortCode)
-                          }}
-                          disabled={deleteMutation.isPending}
-                        >
-                          {deleteMutation.isPending ? <CircleNotchIcon size={16} className="spin" /> : <TrashIcon size={16} />}
-                        </IconButton>
+                              onDelete(link.shortCode)
+                            }}
+                            disabled={deleteMutation.isPending}
+                          >
+                            {isDeletingCurrentLink ? <CircleNotchIcon size={16} className="spin" /> : <TrashIcon size={16} />}
+                          </IconButton>
                         </div>
                       </li>
                     )
@@ -340,6 +368,7 @@ export function HomePage() {
         visible={Boolean(snackbarState)}
         title={snackbarState?.title ?? ""}
         description={snackbarState?.description ?? ""}
+        variant={snackbarState?.variant}
       />
     </main>
   )
