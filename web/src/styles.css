@@ -271,8 +271,10 @@ a {
 
 .links-scroll-area {
   margin-top: 0.75rem;
-  max-height: min(22rem, calc(100vh - 19rem));
+  flex: 1 1 auto;
+  max-height: none;
   min-height: 0;
+  height: 100%;
   min-width: 0;
 }
 
@@ -534,11 +536,13 @@ a {
   }
 
   .links-card {
-    max-height: min(35rem, calc(100vh - 15rem));
+    height: min(35rem, calc(100dvh - 15rem));
+    min-height: 22rem;
+    max-height: none;
   }
 
   .links-scroll-area {
-    max-height: min(27rem, calc(100vh - 23rem));
+    max-height: none;
   }
 
   .surface-card {
