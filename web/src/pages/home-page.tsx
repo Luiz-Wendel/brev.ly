@@ -266,12 +266,9 @@ export function HomePage() {
                 {...form.register("shortCode")}
               />
 
-              <Button type="submit">
+              <Button type="submit" disabled={createMutation.isPending}>
                 {createMutation.isPending ? (
-                  <span className="button__content">
-                    <CircleNotchIcon size={16} className="spin" />
-                    Salvando...
-                  </span>
+                  "Salvando..."
                 ) : (
                   "Salvar link"
                 )}
@@ -280,6 +277,12 @@ export function HomePage() {
           </SurfaceCard>
 
           <SurfaceCard className="links-card">
+            <div className="links-card__saving-track" aria-hidden="true">
+              <span
+                className={`links-card__saving-indicator ${createMutation.isPending ? "links-card__saving-indicator--active" : ""}`.trim()}
+              />
+            </div>
+
             <header className="links-header">
               <h2 className="section-title section-title--sm">Meus links</h2>
               <Button
