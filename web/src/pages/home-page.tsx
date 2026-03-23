@@ -45,9 +45,9 @@ const createLinkSchema = z.object({
   shortCode: z
     .string()
     .trim()
-    .min(1, "Informe uma URL minúscula e sem espaço/caracter especial.")
+    .min(1, "Informe uma URL minúscula e sem espaço/caractere especial.")
     .transform((value) => extractShortCode(value))
-    .refine((value) => shortCodePattern.test(value), "Informe uma URL minúscula e sem espaço/caracter especial."),
+    .refine((value) => shortCodePattern.test(value), "Informe uma URL minúscula e sem espaço/caractere especial."),
 })
 
 type CreateLinkFormData = z.infer<typeof createLinkSchema>
@@ -106,7 +106,7 @@ export function HomePage() {
         return
       }
 
-      showSnackbar("Nao foi possivel remover o link.", "Erro ao remover")
+      showSnackbar("Não foi possível remover o link.", "Erro ao remover")
     },
   })
 
@@ -174,7 +174,7 @@ export function HomePage() {
         return
       }
 
-      showSnackbar("Nao foi possivel exportar o CSV agora.", "Erro ao exportar")
+      showSnackbar("Não foi possível exportar o CSV agora.", "Erro ao exportar")
     },
   })
 
@@ -315,7 +315,7 @@ export function HomePage() {
             ) : links.length === 0 ? (
               <div className="feedback-box">
                 <LinkSimpleIcon size={32} weight="thin" />
-                <p>Ainda nao existem links cadastrados</p>
+                <p>Ainda não existem links cadastrados</p>
               </div>
             ) : (
               <SimpleBar autoHide={false} className="links-scroll-area" ref={linksScrollRef}>

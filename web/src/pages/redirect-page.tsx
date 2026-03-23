@@ -83,11 +83,11 @@ export function RedirectPage() {
         <img src={logoIconAsset} alt="brev.ly" className="logo-icon" />
         <h1 className="feedback-card__title">Redirecionando...</h1>
         <p className="feedback-card__description">
-          O link sera aberto automaticamente em alguns instantes.
+          O link será aberto automaticamente em alguns instantes.
           {state.originalUrl ? (
             <>
               <br />
-              Nao foi redirecionado?
+              Não foi redirecionado?
               <a href={state.originalUrl} className="feedback-card__link">
                 {" "}
                 Acesse aqui

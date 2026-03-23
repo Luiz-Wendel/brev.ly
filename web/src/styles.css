@@ -465,6 +465,22 @@ a {
 .feedback-card__link {
   color: var(--blue-base);
   font-weight: 600;
+  text-decoration: none;
+}
+
+.feedback-card--not-found .feedback-card__title--not-found {
+  margin: 1.25rem 0 0.875rem;
+  font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+  line-height: 1.2;
+  color: var(--gray-600);
+}
+
+.feedback-card--not-found .feedback-card__description--not-found {
+  margin: 0 auto;
+  max-width: 34rem;
+  font-size: clamp(1rem, 0.9rem + 0.35vw, 1.125rem);
+  line-height: 1.5;
+  color: var(--gray-500);
 }
 
 .not-found-image {
